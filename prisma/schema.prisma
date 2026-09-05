@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String?
+  password      String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  resumes       Resume[]
+  interviews    Interview[]
+  videoSessions VideoSession[]
+
+  @@map("users")
+}
+
+model Resume {
+  id           String   @id @default(cuid())
+  userId       String
+  filename     String
+  originalName String
+  content      String   @db.Text
+  atsScore     Float?
+  feedback     String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("resumes")
+}
+
+model Interview {
+  id              String   @id @default(cuid())
+  userId          String
+  type            String
+  status          String   @default("active")
+  currentQuestion Int      @default(0)
+  totalQuestions  Int      @default(0)
+  score           Float?
+  feedback        String?  @db.Text
+  role            String?
+  topic           String?
+  difficulty      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questions InterviewQuestion[]
+  answers   InterviewAnswer[]
+
+  @@index([userId])
+  @@map("interviews")
+}
+
+model InterviewQuestion {
+  id            String   @id @default(cuid())
+  interviewId   String
+  questionText  String   @db.Text
+  category      String
+  order         Int
+  options       String   @default("[]") @db.Text
+  correctAnswer String   @default("")
+  explanation   String   @default("") @db.Text
+  difficulty    String   @default("medium")
+  createdAt     DateTime @default(now())
+
+  interview Interview        @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  answer    InterviewAnswer?
+
+  @@unique([interviewId, order])
+  @@map("interview_questions")
+}
+
+model InterviewAnswer {
+  id             String   @id @default(cuid())
+  questionId     String   @unique
+  interviewId    String
+  answerText     String   @db.Text
+  score          Float?
+  feedback       String?  @db.Text
+  selectedAnswer String?
+  isCorrect      Boolean?
+  createdAt      DateTime @default(now())
+
+  question  InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  interview Interview         @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@index([interviewId])
+  @@map("interview_answers")
+}
+
+model VideoSession {
+  id           String   @id @default(cuid())
+  userId       String
+  sessionData  String?  @db.Text
+  visualScore  Float?
+  vocalScore   Float?
+  contentScore Float?
+  finalScore   Float?
+  report       String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("video_sessions")
+}

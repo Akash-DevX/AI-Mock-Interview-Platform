@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+:root { color-scheme: dark; }
+body { margin: 0; background: #020617; color: #f8fafc; }
+* { box-sizing: border-box; }
+button, a { transition: .18s ease; }
+.gradient-text { background: linear-gradient(90deg,#a78bfa,#22d3ee); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.card { border:1px solid rgba(255,255,255,.09); background:rgba(15,23,42,.72); border-radius:18px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; padding:11px 16px; font-weight:700; background:linear-gradient(135deg,#7c3aed,#2563eb); }
+.btn:hover { transform:translateY(-1px); filter:brightness(1.08); }
+.input { width:100%; border-radius:10px; border:1px solid rgba(255,255,255,.1); background:#0f172a; padding:12px 14px; outline:none; }
+.input:focus { border-color:#8b5cf6; box-shadow:0 0 0 3px rgba(139,92,246,.12); }
