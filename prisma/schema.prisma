@@ -14,8 +14,8 @@ model User {
   password      String
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
-  resumes       Resume[]
   interviews    Interview[]
+  resumes       Resume[]
   videoSessions VideoSession[]
 
   @@map("users")
@@ -26,73 +26,69 @@ model Resume {
   userId       String
   filename     String
   originalName String
-  content      String   @db.Text
+  content      String
   atsScore     Float?
-  feedback     String?  @db.Text
+  feedback     String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("resumes")
 }
 
 model Interview {
-  id              String   @id @default(cuid())
+  id              String              @id @default(cuid())
   userId          String
   type            String
-  status          String   @default("active")
-  currentQuestion Int      @default(0)
-  totalQuestions  Int      @default(0)
+  status          String              @default("active")
+  currentQuestion Int                 @default(0)
+  totalQuestions  Int                 @default(0)
   score           Float?
-  feedback        String?  @db.Text
+  feedback        String?
   role            String?
   topic           String?
   difficulty      String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  questions InterviewQuestion[]
-  answers   InterviewAnswer[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  answers         InterviewAnswer[]
+  questions       InterviewQuestion[]
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("interviews")
 }
 
 model InterviewQuestion {
-  id            String   @id @default(cuid())
+  id            String           @id @default(cuid())
   interviewId   String
-  questionText  String   @db.Text
+  questionText  String
   category      String
   order         Int
-  options       String   @default("[]") @db.Text
-  correctAnswer String   @default("")
-  explanation   String   @default("") @db.Text
-  difficulty    String   @default("medium")
-  createdAt     DateTime @default(now())
-
-  interview Interview        @relation(fields: [interviewId], references: [id], onDelete: Cascade)
-  answer    InterviewAnswer?
+  options       String           @default("[]")
+  correctAnswer String           @default("")
+  explanation   String           @default("")
+  difficulty    String           @default("medium")
+  createdAt     DateTime         @default(now())
+  answer        InterviewAnswer?
+  interview     Interview        @relation(fields: [interviewId], references: [id], onDelete: Cascade)
 
   @@unique([interviewId, order])
   @@map("interview_questions")
 }
 
 model InterviewAnswer {
-  id             String   @id @default(cuid())
-  questionId     String   @unique
+  id             String            @id @default(cuid())
+  questionId     String            @unique
   interviewId    String
-  answerText     String   @db.Text
+  answerText     String
   score          Float?
-  feedback       String?  @db.Text
+  feedback       String?
   selectedAnswer String?
   isCorrect      Boolean?
-  createdAt      DateTime @default(now())
-
-  question  InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  interview Interview         @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  createdAt      DateTime          @default(now())
+  interview      Interview         @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  question       InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@index([interviewId])
   @@map("interview_answers")
@@ -101,16 +97,15 @@ model InterviewAnswer {
 model VideoSession {
   id           String   @id @default(cuid())
   userId       String
-  sessionData  String?  @db.Text
+  sessionData  String?
   visualScore  Float?
   vocalScore   Float?
   contentScore Float?
   finalScore   Float?
-  report       String?  @db.Text
+  report       String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("video_sessions")
